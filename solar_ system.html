@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar System Explorer</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght:700;900&family=Exo+2:wght:300;400;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background: #0a0e1a;
+            overflow: hidden;
+            color: white;
+        }
+
+        .container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Universe background */
+        .universe-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, rgba(20, 30, 60, 0.3) 0%, rgba(10, 14, 26, 0.8) 50%, #0a0e1a 100%);
+            z-index: -1;
+        }
+
+        /* Stars background */
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* Distant galaxies */
+        .galaxy {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(2px);
+            opacity: 0.3;
+            animation: galaxyPulse 8s infinite ease-in-out;
+        }
+
+        @keyframes galaxyPulse {
+
+            0%,
+            100% {
+                opacity: 0.2;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.4;
+                transform: scale(1.1);
+            }
+        }
+
+        /* Title */
+        .title {
+            position: absolute;
+            top: 30px;
+            left: 50px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 48px;
+            font-weight: 900;
+            letter-spacing: 8px;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.8),
+                0 0 40px rgba(100, 200, 255, 0.6);
+            z-index: 100;
+        }
+
+        /* Control buttons */
+        .controls {
+            position: absolute;
+            top: 30px;
+            right: 50px;
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .control-btn {
+            background: rgba(20, 30, 50, 0.8);
+            border: 2px solid rgba(100, 150, 255, 0.4);
+            border-radius: 12px;
+            padding: 12px 24px;
+            color: white;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-btn:hover {
+            background: rgba(30, 50, 80, 0.9);
+            border-color: rgba(100, 150, 255, 0.8);
+            box-shadow: 0 0 20px rgba(100, 150, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .control-btn:active {
+            transform: translateY(0);
+        }
+
+        .control-icon {
+            font-size: 18px;
+        }
+
+        /* Main solar system container */
+        .solar-system {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 1000px;
+            height: 600px;
+            z-index: 10;
+        }
+
+        .solar-system.paused * {
+            animation-play-state: paused !important;
+        }
+
+        /* Sun */
+        .sun {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, #fff9e6 0%, #ffeb3b 30%, #ff9800 60%, #ff5722 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 40px #ffeb3b,
+                0 0 80px #ff9800,
+                0 0 120px #ff5722,
+                inset 0 0 20px rgba(255, 255, 255, 0.8);
+            z-index: 50;
+            animation: sunPulse 4s infinite ease-in-out;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .sun:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        @keyframes sunPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 40px #ffeb3b, 0 0 80px #ff9800, 0 0 120px #ff5722, inset 0 0 20px rgba(255, 255, 255, 0.8);
+            }
+
+            50% {
+                box-shadow: 0 0 50px #ffeb3b, 0 0 100px #ff9800, 0 0 150px #ff5722, inset 0 0 25px rgba(255, 255, 255, 0.9);
+            }
+        }
+
+        /* Orbit paths */
+        .orbit {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            border: 1px solid rgba(100, 150, 200, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Planet container that rotates */
+        .planet-orbit {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+
+        /* Individual planets */
+        .planet {
+            position: absolute;
+            border-radius: 50%;
+            top: 0;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .planet:hover {
+            transform: translate(-50%, -50%) scale(1.3);
+            filter: brightness(1.3);
+        }
+
+        .planet-label {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Exo 2', sans-serif;
+            font-size: 12px;
+            font-weight: 400;
+            color: #fff;
+            white-space: nowrap;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
+            pointer-events: none;
+        }
+
+        /* Moon orbits */
+        .moon-orbit {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            border: 1px solid rgba(200, 200, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+
+        .moon {
+            position: absolute;
+            border-radius: 50%;
+            top: 0;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, #e0e0e0, #909090);
+            box-shadow: inset -1px -1px 3px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .moon:hover {
+            transform: translate(-50%, -50%) scale(1.5);
+            filter: brightness(1.4);
+        }
+
+        /* Earth's moon */
+        .earth-moon-orbit {
+            width: 30px;
+            height: 30px;
+            animation: orbit-earth-moon 4s linear infinite;
+        }
+
+        @keyframes orbit-earth-moon {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        .earth-moon {
+            width: 5px;
+            height: 5px;
+        }
+
+        /* Saturn's moons */
+        .saturn-moon-orbit-1 {
+            width: 70px;
+            height: 70px;
+            animation: orbit-saturn-moon-1 3s linear infinite;
+        }
+
+        .saturn-moon-orbit-2 {
+            width: 90px;
+            height: 90px;
+            animation: orbit-saturn-moon-2 5s linear infinite;
+        }
+
+        .saturn-moon-orbit-3 {
+            width: 110px;
+            height: 110px;
+            animation: orbit-saturn-moon-3 7s linear infinite;
+        }
+
+        .saturn-moon-orbit-4 {
+            width: 130px;
+            height: 130px;
+            animation: orbit-saturn-moon-4 9s linear infinite;
+        }
+
+        @keyframes orbit-saturn-moon-1 {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        @keyframes orbit-saturn-moon-2 {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        @keyframes orbit-saturn-moon-3 {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        @keyframes orbit-saturn-moon-4 {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        .saturn-moon {
+            width: 4px;
+            height: 4px;
+        }
+
+        /* Mercury */
+        .mercury-orbit {
+            animation: orbit-mercury 12s linear infinite;
+        }
+
+        @keyframes orbit-mercury {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        .mercury {
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle, #b8b8b8, #6b6b6b);
+            box-shadow: inset -2px -2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Venus */
+        .venus-orbit {
+            animation: orbit-venus 18s linear infinite;
+        }
+
+        @keyframes orbit-venus {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        .venus {
+            width: 16px;
+            height: 16px;
+            background: radial-gradient(circle, #f4d98f, #d4a055);
+            box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Earth */
+        .earth-orbit {
+            animation: orbit-earth 24s linear infinite;
+        }
+
+        @keyframes orbit-earth {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        .earth {
+            width: 18px;
+            height: 18px;
+            background: radial-gradient(circle, #4da6ff, #1e5fa8, #0d3d6b);
+            box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        .earth::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: radial-gradient(circle, #8bc34a, #4caf50);
+            border-radius: 40% 60% 50% 50%;
+            top: 4px;
+            left: 6px;
+        }
+
+        /* Mars */
+        .mars-orbit {
+            animation: orbit-mars 30s linear infinite;
+        }
+
+        @keyframes orbit-mars {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        .mars {
+            width: 14px;
+            height: 14px;
+            background: radial-gradient(circle, #e27b58, #c1440e);
+            box-shadow: inset -2px -2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Jupiter */
+        .jupiter-orbit {
+            animation: orbit-jupiter 45s linear infinite;
+        }
+
+        @keyframes orbit-jupiter {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        .jupiter {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(180deg, #d4a574 0%, #c89666 20%, #b8956d 40%, #d4a574 60%, #c89666 80%, #b8956d 100%);
+            box-shadow: inset -5px -5px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Saturn */
+        .saturn-orbit {
+            animation: orbit-saturn 60s linear infinite;
+        }
+
+        @keyframes orbit-saturn {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        .saturn {
+            width: 45px;
+            height: 45px;
+            background: radial-gradient(circle, #f4e7c3, #d4b896);
+            box-shadow: inset -5px -5px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .saturn-ring {
+            position: absolute;
+            width: 80px;
+            height: 30px;
+            border: 3px solid rgba(200, 180, 140, 0.6);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotateX(70deg);
+            pointer-events: none;
+        }
+
+        /* Uranus */
+        .uranus-orbit {
+            animation: orbit-uranus 75s linear infinite;
+        }
+
+        @keyframes orbit-uranus {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        .uranus {
+            width: 28px;
+            height: 28px;
+            background: radial-gradient(circle, #a7dde8, #5bb8ce);
+            box-shadow: inset -4px -4px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Neptune */
+        .neptune-orbit {
+            animation: orbit-neptune 90s linear infinite;
+        }
+
+        @keyframes orbit-neptune {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        .neptune {
+            width: 26px;
+            height: 26px;
+            background: radial-gradient(circle, #5a7fc7, #2d5aa8);
+            box-shadow: inset -4px -4px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Asteroid belt */
+        .asteroid-belt {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .asteroid {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #8b9dc3;
+            border-radius: 50%;
+            opacity: 0.6;
+        }
+
+        /* Comets */
+        .comet {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+            animation: comet-fly 5s linear infinite;
+        }
+
+        .comet::after {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.8), transparent);
+            left: -40px;
+            top: 0;
+        }
+
+        @keyframes comet-fly {
+            0% {
+                transform: translate(0, 0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(-800px, 600px);
+                opacity: 0;
+            }
+        }
+
+        /* Bottom planet showcase */
+        .planet-showcase {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .showcase-planet {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .showcase-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .showcase-icon:hover {
+            transform: scale(1.1);
+            border-color: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .showcase-icon .planet {
+            position: static;
+            transform: none;
+        }
+
+        .showcase-icon .planet:hover {
+            transform: none;
+        }
+
+        .showcase-name {
+            font-family: 'Exo 2', sans-serif;
+            font-size: 14px;
+            font-weight: 300;
+            color: #fff;
+        }
+
+        /* Planet Info Modal */
+        .planet-info-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .planet-info-modal.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .planet-info-content {
+            background: linear-gradient(135deg, rgba(20, 30, 50, 0.95), rgba(10, 20, 40, 0.98));
+            border: 2px solid rgba(100, 150, 255, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 0 60px rgba(100, 150, 255, 0.4),
+                inset 0 0 40px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.4s ease;
+            position: relative;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 24px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.6);
+            transform: rotate(90deg);
+        }
+
+        .planet-info-header {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(100, 150, 255, 0.3);
+        }
+
+        .planet-info-icon {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.3);
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            flex-shrink: 0;
+        }
+
+        .planet-info-title {
+            flex: 1;
+        }
+
+        .planet-info-title h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 42px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .planet-info-title p {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 300;
+        }
+
+        .planet-info-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(100, 150, 255, 0.2);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .planet-info-description {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid rgba(100, 150, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .planet-info-description h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #64a8ff;
+        }
+
+        .planet-info-description p {
+            font-size: 15px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .fun-facts {
+            background: linear-gradient(135deg, rgba(100, 150, 255, 0.1), rgba(50, 100, 200, 0.1));
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid rgba(100, 150, 255, 0.3);
+        }
+
+        .fun-facts h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #64a8ff;
+        }
+
+        .fun-facts ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .fun-facts li {
+            font-size: 14px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.85);
+            padding-left: 25px;
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .fun-facts li::before {
+            content: '★';
+            position: absolute;
+            left: 0;
+            color: #64a8ff;
+        }
+
+        /* Scrollbar styling */
+        .planet-info-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .planet-info-content::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .planet-info-content::-webkit-scrollbar-thumb {
+            background: rgba(100, 150, 255, 0.5);
+            border-radius: 10px;
+        }
+
+        .planet-info-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 150, 255, 0.7);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Universe background -->
+        <div class="universe-bg"></div>
+
+        <!-- Stars background -->
+        <div class="stars" id="stars"></div>
+
+        <!-- Distant galaxies -->
+        <div id="galaxies"></div>
+
+        <!-- Title -->
+        <div class="title">SOLAR SYSTEM</div>
+
+        <!-- Control buttons -->
+        <div class="controls">
+            <button class="control-btn" id="pauseBtn" onclick="togglePause()">
+                <span class="control-icon">⏸</span>
+                <span id="pauseText">Pause</span>
+            </button>
+            <button class="control-btn" onclick="resetView()">
+                <span class="control-icon">↻</span>
+                <span>Reset</span>
+            </button>
+            <button class="control-btn" onclick="showPlanetInfo('universe')">
+                <span class="control-icon">🌌</span>
+                <span>Universe</span>
+            </button>
+        </div>
+
+        <!-- Comets -->
+        <div class="comet" style="top: 100px; right: 200px; animation-delay: 0s;"></div>
+        <div class="comet" style="top: 150px; right: 300px; animation-delay: 2s;"></div>
+        <div class="comet" style="top: 80px; right: 100px; animation-delay: 4s;"></div>
+
+        <!-- Solar System -->
+        <div class="solar-system" id="solarSystem">
+            <!-- Sun -->
+            <div class="sun" onclick="showPlanetInfo('sun')"></div>
+
+            <!-- Mercury -->
+            <div class="orbit" style="width: 140px; height: 80px;"></div>
+            <div class="planet-orbit mercury-orbit" style="width: 140px; height: 80px;">
+                <div class="planet mercury" onclick="showPlanetInfo('mercury')">
+                    <div class="planet-label">Mercury</div>
+                </div>
+            </div>
+
+            <!-- Venus -->
+            <div class="orbit" style="width: 200px; height: 120px;"></div>
+            <div class="planet-orbit venus-orbit" style="width: 200px; height: 120px;">
+                <div class="planet venus" onclick="showPlanetInfo('venus')">
+                    <div class="planet-label">Venus</div>
+                </div>
+            </div>
+
+            <!-- Earth -->
+            <div class="orbit" style="width: 260px; height: 160px;"></div>
+            <div class="planet-orbit earth-orbit" style="width: 260px; height: 160px;">
+                <div class="planet earth" onclick="showPlanetInfo('earth')">
+                    <div class="planet-label">Earth</div>
+                    <!-- Earth's Moon -->
+                    <div class="moon-orbit earth-moon-orbit">
+                        <div class="moon earth-moon" onclick="event.stopPropagation(); showPlanetInfo('moon')">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mars -->
+            <div class="orbit" style="width: 320px; height: 200px;"></div>
+            <div class="planet-orbit mars-orbit" style="width: 320px; height: 200px;">
+                <div class="planet mars" onclick="showPlanetInfo('mars')">
+                    <div class="planet-label">Mars</div>
+                </div>
+            </div>
+
+            <!-- Asteroid Belt -->
+            <div class="asteroid-belt" id="asteroidBelt"></div>
+
+            <!-- Jupiter -->
+            <div class="orbit" style="width: 480px; height: 300px;"></div>
+            <div class="planet-orbit jupiter-orbit" style="width: 480px; height: 300px;">
+                <div class="planet jupiter" onclick="showPlanetInfo('jupiter')">
+                    <div class="planet-label">Jupiter</div>
+                </div>
+            </div>
+
+            <!-- Saturn -->
+            <div class="orbit" style="width: 620px; height: 380px;"></div>
+            <div class="planet-orbit saturn-orbit" style="width: 620px; height: 380px;">
+                <div class="planet saturn" onclick="showPlanetInfo('saturn')">
+                    <div class="saturn-ring"></div>
+                    <div class="planet-label">Saturn</div>
+                    <!-- Saturn's Moons -->
+                    <div class="moon-orbit saturn-moon-orbit-1">
+                        <div class="moon saturn-moon" onclick="event.stopPropagation(); showPlanetInfo('titan')"></div>
+                    </div>
+                    <div class="moon-orbit saturn-moon-orbit-2">
+                        <div class="moon saturn-moon" onclick="event.stopPropagation(); showPlanetInfo('enceladus')">
+                        </div>
+                    </div>
+                    <div class="moon-orbit saturn-moon-orbit-3">
+                        <div class="moon saturn-moon" onclick="event.stopPropagation(); showPlanetInfo('rhea')"></div>
+                    </div>
+                    <div class="moon-orbit saturn-moon-orbit-4">
+                        <div class="moon saturn-moon" onclick="event.stopPropagation(); showPlanetInfo('dione')"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Uranus -->
+            <div class="orbit" style="width: 760px; height: 460px;"></div>
+            <div class="planet-orbit uranus-orbit" style="width: 760px; height: 460px;">
+                <div class="planet uranus" onclick="showPlanetInfo('uranus')">
+                    <div class="planet-label">Uranus</div>
+                </div>
+            </div>
+
+            <!-- Neptune -->
+            <div class="orbit" style="width: 880px; height: 530px;"></div>
+            <div class="planet-orbit neptune-orbit" style="width: 880px; height: 530px;">
+                <div class="planet neptune" onclick="showPlanetInfo('neptune')">
+                    <div class="planet-label">Neptune</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Planet Showcase -->
+        <div class="planet-showcase">
+            <div class="showcase-planet" onclick="showPlanetInfo('mercury')">
+                <div class="showcase-icon">
+                    <div class="planet mercury" style="width: 25px; height: 25px;"></div>
+                </div>
+                <div class="showcase-name">Mercury</div>
+            </div>
+
+            <div class="showcase-planet" onclick="showPlanetInfo('venus')">
+                <div class="showcase-icon">
+                    <div class="planet venus" style="width: 35px; height: 35px;"></div>
+                </div>
+                <div class="showcase-name">Venus</div>
+            </div>
+
+            <div class="showcase-planet" onclick="showPlanetInfo('earth')">
+                <div class="showcase-icon">
+                    <div class="planet earth" style="width: 38px; height: 38px;">
+                        <style>
+                            .earth::after {
+                                width: 12px;
+                                height: 12px;
+                                top: 8px;
+                                left: 12px;
+                            }
+                        </style>
+                    </div>
+                </div>
+                <div class="showcase-name">Earth</div>
+            </div>
+
+            <div class="showcase-planet" onclick="showPlanetInfo('mars')">
+                <div class="showcase-icon">
+                    <div class="planet mars" style="width: 30px; height: 30px;"></div>
+                </div>
+                <div class="showcase-name">Mars</div>
+            </div>
+
+            <div class="showcase-planet" onclick="showPlanetInfo('jupiter')">
+                <div class="showcase-icon">
+                    <div class="planet jupiter" style="width: 50px; height: 50px;"></div>
+                </div>
+                <div class="showcase-name">Jupiter</div>
+            </div>
+
+            <div class="showcase-planet" onclick="showPlanetInfo('saturn')">
+                <div class="showcase-icon" style="width: 90px; height: 90px;">
+                    <div class="planet saturn" style="width: 45px; height: 45px; position: relative;">
+                        <div
+                            style="position: absolute; width: 75px; height: 25px; border: 2px solid rgba(200, 180, 140, 0.6); border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%) rotateX(70deg);">
+                        </div>
+                    </div>
+                </div>
+                <div class="showcase-name">Saturn</div>
+            </div>
+
+            <div class="showcase-planet" onclick="showPlanetInfo('uranus')">
+                <div class="showcase-icon">
+                    <div class="planet uranus" style="width: 40px; height: 40px;"></div>
+                </div>
+                <div class="showcase-name">Uranus</div>
+            </div>
+
+            <div class="showcase-planet" onclick="showPlanetInfo('neptune')">
+                <div class="showcase-icon">
+                    <div class="planet neptune" style="width: 38px; height: 38px;"></div>
+                </div>
+                <div class="showcase-name">Neptune</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Planet Info Modal -->
+    <div class="planet-info-modal" id="planetModal">
+        <div class="planet-info-content">
+            <div class="close-btn" onclick="closePlanetInfo()">×</div>
+            <div id="planetInfoContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Planet data
+        const planetData = {
+            universe: {
+                name: 'The Universe',
+                tagline: 'Everything That Exists',
+                icon: '<div style="width: 80px; height: 80px; background: radial-gradient(circle, rgba(100, 150, 255, 0.8), rgba(20, 40, 100, 0.9)); border-radius: 50%; box-shadow: 0 0 40px rgba(100, 150, 255, 0.6);"></div>',
+                stats: {
+                    'Age': '13.8 billion years',
+                    'Observable Diameter': '93 billion light-years',
+                    'Galaxies': '~2 trillion',
+                    'Stars': '~10²⁴ (1 septillion)',
+                    'Expansion Rate': '73 km/s/Mpc',
+                    'Composition': '68% Dark Energy, 27% Dark Matter, 5% Normal Matter'
+                },
+                description: 'The Universe is all of space, time, matter, and energy. It began with the Big Bang 13.8 billion years ago and has been expanding ever since. The observable universe contains billions of galaxies, each with billions of stars.',
+                facts: [
+                    'The universe is still expanding and accelerating',
+                    'We can only observe about 5% of the universe - the rest is dark matter and dark energy',
+                    'Light from the most distant galaxies has been traveling for over 13 billion years',
+                    'There are more stars in the universe than grains of sand on all Earth\'s beaches',
+                    'The cosmic microwave background radiation is the afterglow of the Big Bang'
+                ]
+            },
+            sun: {
+                name: 'The Sun',
+                tagline: 'Our Star',
+                icon: '<div class="planet" style="width: 80px; height: 80px; background: radial-gradient(circle, #fff9e6 0%, #ffeb3b 30%, #ff9800 60%, #ff5722 100%); box-shadow: 0 0 30px #ffeb3b;"></div>',
+                stats: {
+                    'Type': 'G-type Main Sequence Star',
+                    'Temperature': '5,500°C (surface)',
+                    'Mass': '1.989 × 10³⁰ kg',
+                    'Diameter': '1,392,700 km',
+                    'Age': '4.6 billion years',
+                    'Composition': '73% Hydrogen, 25% Helium'
+                },
+                description: 'The Sun is the star at the center of our Solar System. It contains 99.86% of the total mass of the Solar System and provides the energy that sustains life on Earth through nuclear fusion in its core.',
+                facts: [
+                    'The Sun accounts for 99.86% of the mass in the solar system',
+                    'Every second, the Sun converts 600 million tons of hydrogen into helium',
+                    'Light from the Sun takes 8 minutes and 20 seconds to reach Earth',
+                    'The Sun rotates faster at its equator (25 days) than at its poles (35 days)',
+                    'In about 5 billion years, the Sun will become a red giant'
+                ]
+            },
+            moon: {
+                name: 'The Moon',
+                tagline: 'Earth\'s Natural Satellite',
+                icon: '<div class="moon" style="width: 60px; height: 60px;"></div>',
+                stats: {
+                    'Distance from Earth': '384,400 km',
+                    'Temperature': '-173°C to 127°C',
+                    'Mass': '7.342 × 10²² kg',
+                    'Diameter': '3,474 km',
+                    'Orbital Period': '27.3 Earth days',
+                    'Age': '4.5 billion years'
+                },
+                description: 'The Moon is Earth\'s only natural satellite and the fifth largest moon in the Solar System. It is responsible for Earth\'s tides and has been a subject of human fascination throughout history. The Moon is the only celestial body beyond Earth that humans have visited.',
+                facts: [
+                    'The Moon is slowly moving away from Earth at about 3.8 cm per year',
+                    'The same side of the Moon always faces Earth due to tidal locking',
+                    '12 humans have walked on the Moon between 1969 and 1972',
+                    'The Moon has no atmosphere, so there is no weather or wind erosion',
+                    'Footprints left by astronauts will last for millions of years'
+                ]
+            },
+            titan: {
+                name: 'Titan',
+                tagline: 'Saturn\'s Largest Moon',
+                icon: '<div class="moon" style="width: 50px; height: 50px; background: radial-gradient(circle, #d4a574, #8b6f47);"></div>',
+                stats: {
+                    'Distance from Saturn': '1,221,870 km',
+                    'Temperature': '-179°C',
+                    'Mass': '1.345 × 10²³ kg',
+                    'Diameter': '5,150 km',
+                    'Orbital Period': '15.95 days',
+                    'Atmosphere': 'Nitrogen-rich'
+                },
+                description: 'Titan is Saturn\'s largest moon and the only moon in the Solar System with a dense atmosphere. It has lakes and seas of liquid methane and ethane on its surface, making it one of the most Earth-like bodies in the solar system.',
+                facts: [
+                    'Titan is the only moon with a substantial atmosphere',
+                    'It has liquid hydrocarbon lakes and seas on its surface',
+                    'Titan is larger than the planet Mercury',
+                    'The Huygens probe landed on Titan in 2005',
+                    'Titan may have a subsurface ocean of liquid water'
+                ]
+            },
+            enceladus: {
+                name: 'Enceladus',
+                tagline: 'The Icy Moon',
+                icon: '<div class="moon" style="width: 40px; height: 40px; background: radial-gradient(circle, #ffffff, #b0d4e3);"></div>',
+                stats: {
+                    'Distance from Saturn': '238,020 km',
+                    'Temperature': '-198°C',
+                    'Mass': '1.08 × 10²⁰ kg',
+                    'Diameter': '504 km',
+                    'Orbital Period': '1.37 days',
+                    'Discovery': '1789 by William Herschel'
+                },
+                description: 'Enceladus is a small icy moon of Saturn that shoots geysers of water ice into space. Scientists believe it has a subsurface ocean beneath its icy shell, making it one of the best candidates for finding extraterrestrial life.',
+                facts: [
+                    'Enceladus has massive ice geysers at its south pole',
+                    'It likely has a global subsurface ocean',
+                    'The moon reflects nearly 100% of sunlight, making it very bright',
+                    'Enceladus is one of the best candidates for finding alien life',
+                    'Its geysers feed Saturn\'s E ring'
+                ]
+            },
+            rhea: {
+                name: 'Rhea',
+                tagline: 'Saturn\'s Second Largest Moon',
+                icon: '<div class="moon" style="width: 45px; height: 45px; background: radial-gradient(circle, #d0d0d0, #808080);"></div>',
+                stats: {
+                    'Distance from Saturn': '527,040 km',
+                    'Temperature': '-174°C',
+                    'Mass': '2.306 × 10²¹ kg',
+                    'Diameter': '1,528 km',
+                    'Orbital Period': '4.52 days',
+                    'Discovery': '1672 by Giovanni Cassini'
+                },
+                description: 'Rhea is Saturn\'s second-largest moon and is composed mostly of water ice with a small rocky core. It has a heavily cratered surface and may have had its own ring system in the past.',
+                facts: [
+                    'Rhea may have once had its own ring system',
+                    'The surface is heavily cratered from ancient impacts',
+                    'It is composed mainly of water ice',
+                    'Rhea has a very thin oxygen atmosphere',
+                    'It was named after a Titan from Greek mythology'
+                ]
+            },
+            dione: {
+                name: 'Dione',
+                tagline: 'The Dense Moon',
+                icon: '<div class="moon" style="width: 43px; height: 43px; background: radial-gradient(circle, #c8c8c8, #707070);"></div>',
+                stats: {
+                    'Distance from Saturn': '377,400 km',
+                    'Temperature': '-186°C',
+                    'Mass': '1.095 × 10²¹ kg',
+                    'Diameter': '1,123 km',
+                    'Orbital Period': '2.74 days',
+                    'Discovery': '1684 by Giovanni Cassini'
+                },
+                description: 'Dione is one of Saturn\'s major moons with a heavily cratered surface. It has bright, wispy features on its trailing hemisphere and may have a subsurface ocean.',
+                facts: [
+                    'Dione is the densest of Saturn\'s moons except Titan',
+                    'It may have a subsurface ocean of liquid water',
+                    'The surface shows evidence of past geological activity',
+                    'Dione has bright ice cliffs called "wispy terrain"',
+                    'It is tidally locked to Saturn, always showing the same face'
+                ]
+            },
+            mercury: {
+                name: 'Mercury',
+                tagline: 'The Swift Planet',
+                icon: '<div class="planet mercury" style="width: 60px; height: 60px;"></div>',
+                stats: {
+                    'Distance from Sun': '57.9 million km',
+                    'Temperature': '-173°C to 427°C',
+                    'Mass': '3.285 × 10²³ kg',
+                    'Diameter': '4,879 km',
+                    'Orbital Period': '88 Earth days',
+                    'Day Length': '59 Earth days'
+                },
+                description: 'Mercury is the smallest planet in our solar system and the closest to the Sun. Despite being the closest planet to the Sun, it is not the hottest. Mercury has no atmosphere to retain heat, causing extreme temperature variations.',
+                facts: [
+                    'Mercury has the most eccentric orbit of all the planets',
+                    'A year on Mercury is just 88 Earth days',
+                    'Mercury has no moons or rings',
+                    'The surface is covered with craters from asteroid impacts',
+                    'One day on Mercury lasts about 59 Earth days'
+                ]
+            },
+            venus: {
+                name: 'Venus',
+                tagline: 'Earth\'s Twin',
+                icon: '<div class="planet venus" style="width: 65px; height: 65px;"></div>',
+                stats: {
+                    'Distance from Sun': '108.2 million km',
+                    'Temperature': '464°C (average)',
+                    'Mass': '4.867 × 10²⁴ kg',
+                    'Diameter': '12,104 km',
+                    'Orbital Period': '225 Earth days',
+                    'Day Length': '243 Earth days'
+                },
+                description: 'Venus is the second planet from the Sun and Earth\'s closest planetary neighbor. Often called Earth\'s twin because of similar size, Venus has a thick, toxic atmosphere that traps heat in a runaway greenhouse effect, making it the hottest planet in our solar system.',
+                facts: [
+                    'Venus is the hottest planet in the solar system',
+                    'A day on Venus is longer than its year',
+                    'Venus rotates backwards compared to most planets',
+                    'The atmospheric pressure is 92 times that of Earth',
+                    'Venus has no moons and is often called Earth\'s sister planet'
+                ]
+            },
+            earth: {
+                name: 'Earth',
+                tagline: 'The Blue Planet',
+                icon: '<div class="planet earth" style="width: 68px; height: 68px;"><div style="width: 20px; height: 20px; background: radial-gradient(circle, #8bc34a, #4caf50); border-radius: 40% 60%; position: absolute; top: 18px; left: 25px;"></div></div>',
+                stats: {
+                    'Distance from Sun': '149.6 million km',
+                    'Temperature': '-89°C to 58°C',
+                    'Mass': '5.972 × 10²⁴ kg',
+                    'Diameter': '12,742 km',
+                    'Orbital Period': '365.25 days',
+                    'Day Length': '24 hours'
+                },
+                description: 'Earth is the third planet from the Sun and the only astronomical object known to harbor life. About 71% of Earth\'s surface is covered with water, and it has one natural satellite, the Moon. Earth\'s atmosphere protects life from harmful solar radiation.',
+                facts: [
+                    'Earth is the only known planet with liquid water on its surface',
+                    'The planet is 4.5 billion years old',
+                    '70% of Earth\'s surface is covered by water',
+                    'Earth has one moon, which is the fifth largest in the solar system',
+                    'The planet travels at 107,000 km/h around the Sun'
+                ]
+            },
+            mars: {
+                name: 'Mars',
+                tagline: 'The Red Planet',
+                icon: '<div class="planet mars" style="width: 55px; height: 55px;"></div>',
+                stats: {
+                    'Distance from Sun': '227.9 million km',
+                    'Temperature': '-87°C to -5°C',
+                    'Mass': '6.39 × 10²³ kg',
+                    'Diameter': '6,779 km',
+                    'Orbital Period': '687 Earth days',
+                    'Day Length': '24.6 hours'
+                },
+                description: 'Mars is the fourth planet from the Sun and the second-smallest planet in the Solar System. Named after the Roman god of war, Mars is often described as the "Red Planet" due to its reddish appearance caused by iron oxide on its surface.',
+                facts: [
+                    'Mars has the largest dust storms in the solar system',
+                    'The planet has two small moons: Phobos and Deimos',
+                    'Olympus Mons on Mars is the tallest mountain in the solar system',
+                    'A day on Mars is very similar to a day on Earth',
+                    'Mars has seasons similar to Earth due to its tilted axis'
+                ]
+            },
+            jupiter: {
+                name: 'Jupiter',
+                tagline: 'The Giant Planet',
+                icon: '<div class="planet jupiter" style="width: 85px; height: 85px;"></div>',
+                stats: {
+                    'Distance from Sun': '778.5 million km',
+                    'Temperature': '-108°C (average)',
+                    'Mass': '1.898 × 10²⁷ kg',
+                    'Diameter': '139,820 km',
+                    'Orbital Period': '4,333 Earth days',
+                    'Day Length': '9.9 hours'
+                },
+                description: 'Jupiter is the fifth planet from the Sun and the largest in the Solar System. It is a gas giant with a mass more than two and a half times that of all the other planets combined. Jupiter is known for its Great Red Spot, a giant storm.',
+                facts: [
+                    'Jupiter is the largest planet in our solar system',
+                    'The Great Red Spot is a storm that has raged for over 300 years',
+                    'Jupiter has at least 95 moons',
+                    'One day on Jupiter is less than 10 hours',
+                    'Jupiter\'s magnetic field is 20,000 times stronger than Earth\'s'
+                ]
+            },
+            saturn: {
+                name: 'Saturn',
+                tagline: 'The Ringed Planet',
+                icon: '<div class="planet saturn" style="width: 75px; height: 75px; position: relative;"><div style="position: absolute; width: 120px; height: 40px; border: 3px solid rgba(200, 180, 140, 0.6); border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%) rotateX(70deg);"></div></div>',
+                stats: {
+                    'Distance from Sun': '1.43 billion km',
+                    'Temperature': '-139°C (average)',
+                    'Mass': '5.683 × 10²⁶ kg',
+                    'Diameter': '116,460 km',
+                    'Orbital Period': '10,759 Earth days',
+                    'Day Length': '10.7 hours'
+                },
+                description: 'Saturn is the sixth planet from the Sun and the second-largest in the Solar System. It is a gas giant most famous for its stunning ring system made of ice particles, rocky debris, and dust. Saturn has at least 146 moons.',
+                facts: [
+                    'Saturn\'s rings are made of billions of pieces of ice and rock',
+                    'Saturn has 146 known moons, the most in the solar system',
+                    'Saturn is the least dense planet and could float in water',
+                    'The planet\'s atmosphere is mostly hydrogen and helium',
+                    'Saturn\'s hexagonal storm at its north pole is larger than Earth'
+                ]
+            },
+            uranus: {
+                name: 'Uranus',
+                tagline: 'The Sideways Planet',
+                icon: '<div class="planet uranus" style="width: 70px; height: 70px;"></div>',
+                stats: {
+                    'Distance from Sun': '2.87 billion km',
+                    'Temperature': '-197°C (average)',
+                    'Mass': '8.681 × 10²⁵ kg',
+                    'Diameter': '50,724 km',
+                    'Orbital Period': '30,687 Earth days',
+                    'Day Length': '17.2 hours'
+                },
+                description: 'Uranus is the seventh planet from the Sun. It is an ice giant with the coldest planetary atmosphere in the Solar System. Uranus is unique because it rotates on its side, with its axis tilted about 98 degrees.',
+                facts: [
+                    'Uranus rotates on its side with an axial tilt of 98 degrees',
+                    'The planet has 27 known moons',
+                    'Uranus was the first planet discovered with a telescope',
+                    'A year on Uranus lasts 84 Earth years',
+                    'The planet appears blue-green due to methane in its atmosphere'
+                ]
+            },
+            neptune: {
+                name: 'Neptune',
+                tagline: 'The Windy Planet',
+                icon: '<div class="planet neptune" style="width: 68px; height: 68px;"></div>',
+                stats: {
+                    'Distance from Sun': '4.5 billion km',
+                    'Temperature': '-201°C (average)',
+                    'Mass': '1.024 × 10²⁶ kg',
+                    'Diameter': '49,244 km',
+                    'Orbital Period': '60,190 Earth days',
+                    'Day Length': '16.1 hours'
+                },
+                description: 'Neptune is the eighth and farthest known planet from the Sun. It is an ice giant with the strongest winds in the Solar System, reaching speeds of 2,100 km/h. Neptune was the first planet located through mathematical predictions.',
+                facts: [
+                    'Neptune has the strongest winds in the solar system',
+                    'The planet has 16 known moons, with Triton being the largest',
+                    'Neptune takes 165 Earth years to orbit the Sun',
+                    'The planet was discovered through mathematical predictions',
+                    'Neptune appears deep blue due to methane in its atmosphere'
+                ]
+            }
+        };
+
+        let isPaused = false;
+
+        // Generate stars
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 200; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.width = Math.random() * 3 + 'px';
+            star.style.height = star.style.width;
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 3 + 's';
+            starsContainer.appendChild(star);
+        }
+
+        // Generate distant galaxies
+        const galaxiesContainer = document.getElementById('galaxies');
+        const galaxyColors = [
+            'radial-gradient(circle, rgba(100, 150, 255, 0.4), transparent)',
+            'radial-gradient(circle, rgba(255, 100, 150, 0.3), transparent)',
+            'radial-gradient(circle, rgba(150, 100, 255, 0.3), transparent)',
+            'radial-gradient(circle, rgba(255, 200, 100, 0.3), transparent)'
+        ];
+
+        for (let i = 0; i < 8; i++) {
+            const galaxy = document.createElement('div');
+            galaxy.className = 'galaxy';
+            const size = Math.random() * 100 + 50;
+            galaxy.style.width = size + 'px';
+            galaxy.style.height = size + 'px';
+            galaxy.style.left = Math.random() * 100 + '%';
+            galaxy.style.top = Math.random() * 100 + '%';
+            galaxy.style.background = galaxyColors[Math.floor(Math.random() * galaxyColors.length)];
+            galaxy.style.animationDelay = Math.random() * 8 + 's';
+            galaxiesContainer.appendChild(galaxy);
+        }
+
+        // Generate asteroid belt
+        const asteroidBelt = document.getElementById('asteroidBelt');
+        const asteroidCount = 150;
+        const asteroidOrbitRadius = 190;
+
+        for (let i = 0; i < asteroidCount; i++) {
+            const asteroid = document.createElement('div');
+            asteroid.className = 'asteroid';
+            const angle = (i / asteroidCount) * 2 * Math.PI;
+            const radiusVariation = Math.random() * 30 - 15;
+            const radius = asteroidOrbitRadius + radiusVariation;
+            const x = Math.cos(angle) * radius;
+            const y = Math.sin(angle) * radius * 0.6;
+
+            asteroid.style.left = x + 'px';
+            asteroid.style.top = y + 'px';
+            asteroidBelt.appendChild(asteroid);
+        }
+
+        // Toggle pause
+        function togglePause() {
+            isPaused = !isPaused;
+            const solarSystem = document.getElementById('solarSystem');
+            const pauseText = document.getElementById('pauseText');
+            const pauseBtn = document.getElementById('pauseBtn');
+
+            if (isPaused) {
+                solarSystem.classList.add('paused');
+                pauseText.textContent = 'Play';
+                pauseBtn.querySelector('.control-icon').textContent = '▶';
+            } else {
+                solarSystem.classList.remove('paused');
+                pauseText.textContent = 'Pause';
+                pauseBtn.querySelector('.control-icon').textContent = '⏸';
+            }
+        }
+
+        // Reset view
+        function resetView() {
+            location.reload();
+        }
+
+        // Show planet info
+        function showPlanetInfo(planetName) {
+            const planet = planetData[planetName];
+            if (!planet) return;
+
+            const statsHTML = Object.entries(planet.stats)
+                .map(([label, value]) => `
+                    <div class="stat-item">
+                        <div class="stat-label">${label}</div>
+                        <div class="stat-value">${value}</div>
+                    </div>
+                `).join('');
+
+            const factsHTML = planet.facts
+                .map(fact => `<li>${fact}</li>`)
+                .join('');
+
+            const content = `
+                <div class="planet-info-header">
+                    <div class="planet-info-icon">
+                        ${planet.icon}
+                    </div>
+                    <div class="planet-info-title">
+                        <h2>${planet.name}</h2>
+                        <p>${planet.tagline}</p>
+                    </div>
+                </div>
+                
+                <div class="planet-info-stats">
+                    ${statsHTML}
+                </div>
+                
+                <div class="planet-info-description">
+                    <h3>About ${planet.name}</h3>
+                    <p>${planet.description}</p>
+                </div>
+                
+                <div class="fun-facts">
+                    <h3>Fascinating Facts</h3>
+                    <ul>
+                        ${factsHTML}
+                    </ul>
+                </div>
+            `;
+
+            document.getElementById('planetInfoContent').innerHTML = content;
+            document.getElementById('planetModal').classList.add('active');
+        }
+
+        // Close planet info
+        function closePlanetInfo() {
+            document.getElementById('planetModal').classList.remove('active');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('planetModal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closePlanetInfo();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closePlanetInfo();
+            }
+        });
+    </script>
+</body>
+
+</html>
